@@ -1,42 +1,80 @@
 ﻿#include <iostream>
 #include <vector>
 #include <string>
+#include <cstdlib>
+#include <ctime>
+
 using namespace std;
 
 const int rows = 10;
-const int coloums = 10;
+const int columns = 10;
 
 // 0 - пусто, 1 - тело, 2 - голова, 3 - яблоко
-vector<vector<int>> field(rows, vector<int>(coloums, 0));
+vector<vector<int>> field(rows, vector<int>(columns, 0));
 
-// змейка: голова это нулевой элемент (x - столбец, y - строка)
+// змейка, голова это нулевой элемент
 vector<int> snakeX;
 vector<int> snakeY;
 
-// текущее направление 
-int directionX = 1;   
+// текущее направление
+int directionX = 1;
 int directionY = 0;
 
+// координаты яблока
+int appleX = -1;
+int appleY = -1;
+int score = 0;
+
 // заполняем поле по текущему состоянию игры
-void poleObnovit() {
+void updateField() {
   for (int rowIndex = 0; rowIndex < rows; rowIndex++) {
-    for (int coloumnIndex = 0; coloumnIndex < coloums; coloumnIndex++) {
-      field[rowIndex][coloumnIndex] = 0;
+    for (int columnIndex = 0; columnIndex < columns; columnIndex++) {
+      field[rowIndex][columnIndex] = 0;
     }
   }
 
-  for (int i = 1; i < snakeX.size(); i++) {
-    field[snakeY[i]][snakeX[i]] = 1;
+  if (appleX != -1) {
+    field[appleY][appleX] = 3;
+  }
+
+  for (int segmentIndex = 1; segmentIndex < snakeX.size(); segmentIndex++) {
+    field[snakeY[segmentIndex]][snakeX[segmentIndex]] = 1;
   }
   field[snakeY[0]][snakeX[0]] = 2;
 }
 
-void risovat() {
-  poleObnovit();
+// яблоко ставим только на свободную клетку
+void spawnApple() {
+  appleX = -1;
+  appleY = -1;
+  updateField();
+
+  // собираем все свободные клетки
+  vector<int> freeCellX;
+  vector<int> freeCellY;
+
+  for (int rowIndex = 0; rowIndex < rows; rowIndex++) {
+    for (int columnIndex = 0; columnIndex < columns; columnIndex++) {
+      if (field[rowIndex][columnIndex] == 0) {
+        freeCellX.push_back(columnIndex);
+        freeCellY.push_back(rowIndex);
+      }
+    }
+  }
+
+  // выбираем случайную из свободных
+  int freeCellIndex = rand() % freeCellX.size();
+  appleX = freeCellX[freeCellIndex];
+  appleY = freeCellY[freeCellIndex];
+}
+
+void drawField() {
+  updateField();
 
   cout << endl;
+  cout << "Yabloki: " << score << endl;
 
-  for (int coloumnIndex = 0; coloumnIndex < coloums + 2; coloumnIndex++) {
+  for (int columnIndex = 0; columnIndex < columns + 2; columnIndex++) {
     cout << "/";
   }
   cout << endl;
@@ -44,38 +82,45 @@ void risovat() {
   for (int rowIndex = 0; rowIndex < rows; rowIndex++) {
     cout << "/";
 
-    for (int coloumnIndex = 0; coloumnIndex < coloums; coloumnIndex++) {
-      if (field[rowIndex][coloumnIndex] == 0) {
+    for (int columnIndex = 0; columnIndex < columns; columnIndex++) {
+      if (field[rowIndex][columnIndex] == 0) {
         cout << ".";
-      } else if (field[rowIndex][coloumnIndex] == 1) {
+      } else if (field[rowIndex][columnIndex] == 1) {
         cout << "o";
-      } else if (field[rowIndex][coloumnIndex] == 2) {
+      } else if (field[rowIndex][columnIndex] == 2) {
         cout << "@";
+      } else if (field[rowIndex][columnIndex] == 3) {
+        cout << "*";
       }
     }
     cout << "/" << endl;
   }
-  for (int coloumnIndex = 0; coloumnIndex < coloums + 2; coloumnIndex++) {
+  for (int columnIndex = 0; columnIndex < columns + 2; columnIndex++) {
     cout << "/";
   }
   cout << endl;
 }
 
 int main() {
+  srand(time(0));
+
   // змейка из трёх клеток, голова справа
   snakeX.push_back(3); snakeY.push_back(rows / 2);
   snakeX.push_back(2); snakeY.push_back(rows / 2);
   snakeX.push_back(1); snakeY.push_back(rows / 2);
 
-  int rezultat = 0;   // 0 - вышли, 1 - проиграли
-  string s;
+  spawnApple();
+
+  int gameResult = 0;   // 0 - вышли, 1 - проиграли
+  char commandChar;
 
   while (true) {
-    risovat();
+    drawField();
 
     cout << "Komanda (w/a/s/d - napravlenie, Enter - pryamo, q - vyhod): ";
- 
-    getline(cin, s);
+
+    string command;
+    getline(cin, command);
 
     if (!cin) {
       break;   // конец ввода
@@ -85,18 +130,18 @@ int main() {
     int newDirectionX = directionX;
     int newDirectionY = directionY;
 
-    if (s.size() > 0) {
-      char c = s[0];
-      if (c == 'w' || c == 'W') { 
-        newDirectionX = 0;  newDirectionY = -1; 
-      } else if (c == 's' || c == 'S') { 
+    if (command.size() > 0) {
+      commandChar = command[0];
+      if (commandChar == 'w' || commandChar == 'W') {
+        newDirectionX = 0;  newDirectionY = -1;
+      } else if (commandChar == 's' || commandChar == 'S') {
         newDirectionX = 0;  newDirectionY = 1;
-      } else if (c == 'a' || c == 'A') { 
-        newDirectionX = -1; newDirectionY = 0; 
-      } else if (c == 'd' || c == 'D') { 
-        newDirectionX = 1;  newDirectionY = 0; 
-      } else if (c == 'q' || c == 'Q') { 
-        break; 
+      } else if (commandChar == 'a' || commandChar == 'A') {
+        newDirectionX = -1; newDirectionY = 0;
+      } else if (commandChar == 'd' || commandChar == 'D') {
+        newDirectionX = 1;  newDirectionY = 0;
+      } else if (commandChar == 'q' || commandChar == 'Q') {
+        break;
       } else {
         cout << "Neponyatnaya komanda, hod ne sdelan" << endl;
 
@@ -107,7 +152,8 @@ int main() {
     // разворот прямо в шею игнорируем (направление не меняется)
     if (newDirectionX == -directionX && newDirectionY == -directionY) {
       cout << "Razvorot v sheyu ignoriruetsya" << endl;
-    } else {
+    }
+    else {
       directionX = newDirectionX;
       directionY = newDirectionY;
     }
@@ -117,28 +163,38 @@ int main() {
     int newHeadY = snakeY[0] + directionY;
 
     // стена
-    if (newHeadX < 0 || newHeadX >= coloums || newHeadY < 0 || newHeadY >= rows) {
-      rezultat = 1;
+    if (newHeadX < 0 || newHeadX >= columns || newHeadY < 0 || newHeadY >= rows) {
+      gameResult = 1;
 
       break;
     }
+
+    // съедим яблоко на этом ходу?
+    bool willEatApple = (newHeadX == appleX && newHeadY == appleY);
 
     // новая голова в начало
     snakeX.insert(snakeX.begin(), newHeadX);
     snakeY.insert(snakeY.begin(), newHeadY);
 
-    // обычный ход - убираем хвост
-    snakeX.pop_back();
-    snakeY.pop_back();
+    if (willEatApple) {
+      // хвост остаётся, змейка выросла
+      ++score;
+
+      spawnApple();
+    } else {
+      // обычный ход - убираем хвост
+      snakeX.pop_back();
+      snakeY.pop_back();
+    }
   }
 
-  risovat();
+  drawField();
 
-  if (rezultat == 1) {
-    cout << "GAME OVER!" << endl;
+  if (gameResult == 1) {
+    cout << "GAME OVER! Yabloki: " << score << endl;
   }
-  if (rezultat == 0) {
-    cout << "Vyhod." << endl;
+  if (gameResult == 0) {
+    cout << "Vyhod. Yabloki: " << score << endl;
   }
 
   return 0;
