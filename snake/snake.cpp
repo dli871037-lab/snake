@@ -152,8 +152,7 @@ int main() {
     // разворот прямо в шею игнорируем (направление не меняется)
     if (newDirectionX == -directionX && newDirectionY == -directionY) {
       cout << "Razvorot v sheyu ignoriruetsya" << endl;
-    }
-    else {
+    } else {
       directionX = newDirectionX;
       directionY = newDirectionY;
     }
@@ -171,6 +170,25 @@ int main() {
 
     // съедим яблоко на этом ходу?
     bool willEatApple = (newHeadX == appleX && newHeadY == appleY);
+
+    // если яблока нет, хвост на этом ходу уходит - его клетку проверять не надо
+    int segmentsToCheck = snakeX.size();
+
+    if (willEatApple == false) {
+      segmentsToCheck = segmentsToCheck - 1;
+    }
+
+    bool hitBody = false;
+    for (int segmentIndex = 0; segmentIndex < segmentsToCheck; segmentIndex++) {
+      if (snakeX[segmentIndex] == newHeadX && snakeY[segmentIndex] == newHeadY) {
+        hitBody = true;
+      }
+    }
+    if (hitBody) {
+      gameResult = 1;
+
+      break;
+    }
 
     // новая голова в начало
     snakeX.insert(snakeX.begin(), newHeadX);
