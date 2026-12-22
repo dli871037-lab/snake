@@ -88,7 +88,7 @@ void drawField() {
   updateField();
 
   cout << endl;
-  cout << "Yabloki: " << score << endl;
+  cout << "Apples: " << score << endl;
 
   for (int columnIndex = 0; columnIndex < columns + 2; columnIndex++) {
     cout << "/";
@@ -126,7 +126,7 @@ int main() {
   while (true) {
     drawField();
 
-    cout << "Komanda (w/a/s/d - napravlenie, Enter - pryamo, q - vyhod): ";
+    cout << "Command (w/a/s/d - direction, Enter - straight, q - quit): ";
 
     string command;
     getline(cin, command);
@@ -152,7 +152,7 @@ int main() {
       } else if (commandChar == 'q' || commandChar == 'Q') {
         break;
       } else {
-        cout << "Neponyatnaya komanda, hod ne sdelan" << endl;
+        cout << "Unknown command, move skipped" << endl;
 
         continue;
       }
@@ -160,8 +160,9 @@ int main() {
 
     // разворот прямо в шею игнорируем (направление не меняется)
     if (newDirectionX == -directionX && newDirectionY == -directionY) {
-      cout << "Razvorot v sheyu ignoriruetsya" << endl;
-    } else {
+      cout << "Reverse into neck ignored" << endl;
+    }
+    else {
       directionX = newDirectionX;
       directionY = newDirectionY;
     }
@@ -209,12 +210,13 @@ int main() {
 
       if (snakeX.size() == rows * columns) {
         // свободных клеток нет - победа
-        gameResult = 2; 
+        gameResult = 2;
 
         break;
       }
       spawnApple();
-    } else {
+    }
+    else {
       // обычный ход - убираем хвост
       snakeX.pop_back();
       snakeY.pop_back();
@@ -224,13 +226,13 @@ int main() {
   drawField();
 
   if (gameResult == 1) {
-    cout << "GAME OVER! Yabloki: " << score << endl;
+    cout << "GAME OVER! Apples: " << score << endl;
   }
   if (gameResult == 2) {
-    cout << "POBEDA! Yabloki: " << score << endl;
+    cout << "YOU WIN! Apples: " << score << endl;
   }
   if (gameResult == 0) {
-    cout << "Vyhod. Yabloki: " << score << endl;
+    cout << "Quit. Apples: " << score << endl;
   }
 
   return 0;
