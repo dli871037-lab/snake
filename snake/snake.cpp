@@ -68,6 +68,22 @@ void spawnApple() {
   appleY = freeCellY[freeCellIndex];
 }
 
+char cellSymbol(int cellCode) {
+  if (cellCode == 0) {
+    return '.';
+  }
+  if (cellCode == 1) {
+    return 'o';
+  }
+  if (cellCode == 2) {
+    return '@';
+  }
+  if (cellCode == 3) {
+    return '*';
+  }
+  return '?';
+}
+
 void drawField() {
   updateField();
 
@@ -83,18 +99,11 @@ void drawField() {
     cout << "/";
 
     for (int columnIndex = 0; columnIndex < columns; columnIndex++) {
-      if (field[rowIndex][columnIndex] == 0) {
-        cout << ".";
-      } else if (field[rowIndex][columnIndex] == 1) {
-        cout << "o";
-      } else if (field[rowIndex][columnIndex] == 2) {
-        cout << "@";
-      } else if (field[rowIndex][columnIndex] == 3) {
-        cout << "*";
-      }
+      cout << cellSymbol(field[rowIndex][columnIndex]);
     }
     cout << "/" << endl;
   }
+
   for (int columnIndex = 0; columnIndex < columns + 2; columnIndex++) {
     cout << "/";
   }
