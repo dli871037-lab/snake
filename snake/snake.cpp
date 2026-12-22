@@ -198,6 +198,12 @@ int main() {
       // хвост остаётся, змейка выросла
       ++score;
 
+      if (snakeX.size() == rows * columns) {
+        // свободных клеток нет - победа
+        gameResult = 2; 
+
+        break;
+      }
       spawnApple();
     } else {
       // обычный ход - убираем хвост
@@ -210,6 +216,9 @@ int main() {
 
   if (gameResult == 1) {
     cout << "GAME OVER! Yabloki: " << score << endl;
+  }
+  if (gameResult == 2) {
+    cout << "POBEDA! Yabloki: " << score << endl;
   }
   if (gameResult == 0) {
     cout << "Vyhod. Yabloki: " << score << endl;
